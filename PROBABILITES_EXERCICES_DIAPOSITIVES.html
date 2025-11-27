@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probabilités - Exercices Aléatoires (7 Slides)</title>
+    <script type="text/javascript" async
+      src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML">
+    </script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        .slide {
+            width: 80%;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            display: none; 
+            position: relative;
+        }
+        .slide.active {
+            display: block;
+        }
+        .slide-title {
+            color: #333;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .exercise-text {
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 15px;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .question-list {
+            padding-left: 20px;
+        }
+        .bold {
+            font-weight: bold;
+        }
+        /* Style spécifique pour les inputs numériques dans le tableau */
+        .table-input {
+            width: 60px; /* Légèrement plus large pour les 4 décimales */
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        /* Style pour les cellules non input qui se mettent à jour */
+        .table-output {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+        /* Style des boutons de navigation et aléatoire */
+        .nav-button, .random-button, .toggle-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .random-button {
+            background-color: #28a745; /* Vert */
+        }
+        .random-button:hover {
+            background-color: #1e7e34;
+        }
+        .toggle-button {
+            background-color: #ffc107; /* Jaune */
+            color: #333;
+        }
+        .toggle-button:hover {
+            background-color: #e0a800;
+        }
+        .top-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .navigation-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        /* Style de la section de résultat */
+        .result-section {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid #007bff;
+            background-color: #e6f0ff;
+            border-radius: 5px;
+            /* CACHE LE CORRIGÉ PAR DÉFAUT */
+            display: none; 
+        }
+        .result-section.visible {
+            display: block;
+        }
+        .result-item {
+            margin-bottom: 5px;
+        }
+        .result-value {
+            font-weight: bold;
+            color: #0056b3;
+        }
+
+        /* --- STYLES SPÉCIFIQUES À L'ARBRE DE PROBABILITÉ (EX6) --- */
+        #tree-container {
+            position: relative;
+            width: 100%;
+            height: 350px; /* Augmenté pour l'espace */
+            margin: 30px auto 50px;
+            border: 1px solid #eee; /* Visuel pour délimiter la zone */
+            font-size: 14px;
+        }
+
+        .node-point {
+            width: 10px;
+            height: 10px;
+            background: #007bff;
+            border: 2px solid #0056b3;
+            border-radius: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%); /* Centrer sur la position */
+            z-index: 10;
+        }
+        
+        /* Les lignes sont des divs rotatifs pour les branches */
+        .branch {
+            position: absolute;
+            background: #333;
+            height: 2px;
+            transform-origin: left center;
+            z-index: 5;
+        }
+        
+        /* Étiquettes des noeuds (fixes A, B, D, Dbar) */
+        .node-text {
+            position: absolute;
+            font-weight: bold;
+            color: #333;
+            transform: translate(-100%, -50%);
+            z-index: 10;
+        }
+        /* Positionnement des étiquettes (en référence à la position du node-point) */
+        .label-start { left: 5%; top: 50%; transform: translate(-100%, -50%); }
+        .label-A { left: 30%; top: 30%; transform: translate(-150%, -50%); }
+        .label-B { left: 30%; bottom: 30%; transform: translate(-150%, 50%); }
+        
+        /* Styles pour les champs à compléter par l'élève */
+        .branch-input {
+            position: absolute;
+            width: 50px; /* Taille réduite pour les probabilités */
+            padding: 2px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            background-color: #f9f9f9;
+            transform: translate(-50%, -50%); /* Centrage */
+            font-size: 13px;
+            z-index: 20; /* Au-dessus de la branche */
+        }
+        
+        .end-input {
+            position: absolute;
+            left: 75%;
+            font-weight: bold;
+            text-align: center;
+            padding: 5px;
+            border: 1px solid #007bff; /* Changé le style de bordure */
+            background: #f0f8ff;
+            border-radius: 5px;
+            width: 15%; /* Largeur pour les probabilités conjointes */
+            z-index: 10;
+        }
+        /* Positionnement des inputs de fin (reprendre les classes end-label-Rx) */
+        .end-input.end-label-R1 { top: 10%; }
+        .end-input.end-label-R2 { top: 35%; }
+        .end-input.end-label-R3 { top: 60%; }
+        .end-input.end-label-R4 { top: 85%; }
+        
+        /* Correction pour les positions des noeuds par rapport au conteneur */
+        .node-point.start-node { left: 5%; top: 50%; }
+        .node-point.level1-node-A { left: 30%; top: 25%; }
+        .node-point.level1-node-B { left: 30%; top: 75%; }
+        .node-point.level2-node-D1 { left: 55%; top: 10%; }
+        .node-point.level2-node-Dbar1 { left: 55%; top: 40%; }
+        .node-point.level2-node-D2 { left: 55%; top: 60%; }
+        .node-point.level2-node-Dbar2 { left: 55%; top: 90%; }
+    </style>
+</head>
+<body>
+
+    <div class="slide active" id="slide-1">
+        <h2 class="slide-title">Exercice 1 : Probabilités Simples (Application Numérique ALÉATOIRE)</h2>
+        
+        <div class="top-controls">
+            <button class="random-button" onclick="generateRandomDataEx1()">🔄 Nouvelles Données Aléatoires</button>
+            <button class="toggle-button" onclick="toggleCorrigé('corrigé-ex1')">Afficher/Masquer le Corrigé des Probabilités Simples</button>
+        </div>
+        
+        <p class="exercise-text">
+            Entrez ou générez les données pour l'étude sur \(T\) patients. Calculez les probabilités simples suivantes : \(P(M)\), \(P(N)\), \(P(M \cap N)\) et \(P(M \cup N)\).
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <td colspan="2"></td>
+                    <th>\(M\) Séropositif</th>
+                    <th>\(\overline{M}\) Séronégatif</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>\(N\)</td>
+                    <td>Test négatif</td>
+                    <td><input type="number" id="n1" class="table-input" value="3" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                    <td><input type="number" id="n2" class="table-input" value="441" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                    <td id="TN" class="table-output">444</td>
+                </tr>
+                <tr>
+                    <td>\(\overline{N}\)</td>
+                    <td>Test positif</td>
+                    <td><input type="number" id="n3" class="table-input" value="354" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                    <td><input type="number" id="n4" class="table-input" value="2" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                    <td id="TNbar" class="table-output">356</td>
+                </tr>
+                <tr>
+                    <td colspan="2">Total</td>
+                    <td id="TM" class="table-output">357</td>
+                    <td id="TMbar" class="table-output">443</td>
+                    <td id="T" class="table-output">800</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="result-section" id="corrigé-ex1">
+            <h3 style="color: #007bff; margin-top:0;">Corrigé des Probabilités Simples :</h3>
+            <div style="display: flex; flex-wrap: wrap;">
+                <div style="width: 50%;">
+                    <p class="result-item">\(P(M)\) : <span id="PM" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{M})\) : <span id="PMbar" class="result-value"></span></p>
+                    <p class="result-item">\(P(N)\) : <span id="PN" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{N})\) : <span id="PNbar" class="result-value"></span></p>
+                </div>
+                <div style="width: 50%;">
+                    <p class="result-item">\(P(M \cap N)\) : <span id="PMintN" class="result-value"></span></p>
+                    <p class="result-item">\(P(M \cup N)\) : <span id="PMunionN" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{M} \cap N)\) : <span id="PMbarintN" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{M} \cap \overline{N})\) : <span id="PMbarintNbar" class="result-value"></span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)" disabled>← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-2">
+        <h2 class="slide-title">Exercice 2 : Aide Mémoire - Probabilités Conditionnelles</h2>
+        
+        <p class="exercise-text">
+            L'événement \(\mathbf{P_A(B)}\) se lit : <strong>« La probabilité de \(B\) sachant que \(A\) est réalisé. »</strong>
+            L'événement \(A\) est la <strong>condition</strong> et devient l'univers de référence (le nouveau total).
+        </p>
+
+        <h3 style="color: #007bff;">Méthodologie de Calcul 📌</h3>
+        
+        <p class="bold" style="margin-bottom: 5px;">1. Par les Effectifs (Cardinaux) - La méthode la plus directe avec le tableau :</p>
+        <p style="margin-left: 20px;">
+            On utilise les nombres bruts du tableau en restreignant l'univers à l'événement \(A\) (la condition).
+            \[\mathbf{P_A(B) = \frac{\text{Nombre de cas favorables (A et B)}}{\text{Nombre de cas possibles (A)}}} = \frac{\text{Card}(A \cap B)}{\text{Card}(A)}\]
+            <br>
+            Exemple : Pour \(P_M(N)\), la condition est \(M\). On prend les nombres de la colonne \(M\).
+        </p>
+
+        <p class="bold" style="margin-bottom: 5px; margin-top: 20px;">2. Par les Probabilités (Formule de cours) :</p>
+        <p style="margin-left: 20px;">
+            Si \(P(A) \neq 0\), on utilise la formule générale, en utilisant les probabilités calculées sur l'univers total \(T\) :
+            \[\mathbf{P_A(B) = \frac{P(A \cap B)}{P(A)}}\]
+        </p>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)">← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-3">
+        <h2 class="slide-title">Exercice 3 : Probabilités Conditionnelles (Application Numérique)</h2>
+        
+        <div class="top-controls">
+            <p class="exercise-text" style="margin: 0; padding-top: 10px;">
+                <strong>Données de l'exercice</strong> (issues de la diapositive 1) :
+            </p>
+            <button class="toggle-button" onclick="toggleCorrigé('corrigé-ex2')">Afficher/Masquer le Corrigé</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <td colspan="2"></td>
+                    <th>\(M\) Séropositif</th>
+                    <th>\(\overline{M}\) Séronégatif</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>\(N\)</td>
+                    <td>Test négatif</td>
+                    <td id="n1_ro" class="table-output"></td>
+                    <td id="n2_ro" class="table-output"></td>
+                    <td id="TN_ro" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>\(\overline{N}\)</td>
+                    <td>Test positif</td>
+                    <td id="n3_ro" class="table-output"></td>
+                    <td id="n4_ro" class="table-output"></td>
+                    <td id="TNbar_ro" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td colspan="2">Total</td>
+                    <td id="TM_ro" class="table-output"></td>
+                    <td id="TMbar_ro" class="table-output"></td>
+                    <td id="T_ro" class="table-output"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="exercise-text" style="margin-top: 20px;">
+            En utilisant les valeurs ci-dessus et l'aide-mémoire (Diapo 2), calculez les probabilités conditionnelles :
+        </p>
+
+        <h3 style="color: #007bff;">Questions</h3>
+        <ol style="list-style-type: lower-alpha;">
+            <li>
+                <p class="bold">Déterminer \(P_M(N)\).</p> 
+                (Probabilité d'avoir un test négatif, sachant que le patient est séropositif.)
+            </li>
+            <li>
+                <p class="bold">Déterminer \(P_N(M)\).</p> 
+                (Probabilité que le patient soit séropositif, sachant que le test est négatif.)
+            </li>
+        </ol>
+
+        <div class="result-section" id="corrigé-ex2">
+            <h3 style="color: #007bff; margin-top:0;">Corrigé des Probabilités Conditionnelles :</h3>
+            <p class="result-item">\(P_M(N)\) : <span id="PMcondN" class="result-value"></span></p>
+            <p class="result-item">\(P_N(M)\) : <span id="PNcondM" class="result-value"></span></p>
+        </div>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)">← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-4">
+        <h2 class="slide-title">Exercice 4 : Compléter le Tableau d'Effectifs à partir de Probabilités</h2>
+        
+        <div class="top-controls">
+            <button class="random-button" onclick="generateRandomDataEx3()">🔄 Nouvelles Données Aléatoires</button>
+            <button class="toggle-button" onclick="toggleCorrigé('corrigé-ex3')">Afficher/Masquer le Corrigé</button>
+        </div>
+        
+        <p class="exercise-text">
+            Une usine produit <span id="ex3_prob_T" class="bold">1000</span> objets. Deux machines \(A\) et \(B\) se partagent la production : 
+            <span id="ex3_prob_PA" class="bold">70</span>% de la production vient de \(A\). Le reste vient de \(B\).
+            L'événement \(D\) est « l'objet est défectueux ». On sait que :
+            <ul class="question-list">
+                <li> La machine \(A\) produit <span id="ex3_prob_P_A_D" class="bold">5</span>% de défectueux.</li>
+                <li> La machine \(B\) produit <span id="ex3_prob_P_B_D">10</span>% de défectueux.</li>
+            </ul>
+            <strong>Question 1 : Compléter le tableau d'effectifs (en nombres entiers) :</strong>
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>\(D\) (Défectueux)</th>
+                    <th>\(\overline{D}\) (Non Défectueux)</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Machine \(A\)</td>
+                    <td><input type="number" id="ex3_n1" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                    <td><input type="number" id="ex3_n2" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                    <td id="ex3_TA" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>Machine \(B\)</td>
+                    <td><input type="number" id="ex3_n3" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                    <td><input type="number" id="ex3_n4" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                    <td id="ex3_TB" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>Total</td>
+                    <td id="ex3_TD" class="table-output"></td>
+                    <td id="ex3_TDbar" class="table-output"></td>
+                    <td id="ex3_T" class="table-output"></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p class="bold" style="margin-top: 20px;">Question 2 : Utiliser le tableau pour déterminer :</p>
+        <ol class="question-list" style="list-style-type: lower-alpha;">
+            <li>La probabilité que l'objet soit défectueux : \(P(D)\).</li>
+            <li>La probabilité que l'objet provienne de la machine \(A\) sachant qu'il est défectueux : \(P_D(A)\).</li>
+            <li>La probabilité qu'un objet provienne de la machine \(B\) sachant qu'il n'est pas défectueux : \(P_{\overline{D}}(B)\).</li>
+        </ol>
+
+        <div class="result-section" id="corrigé-ex3">
+            <h3 style="color: #007bff; margin-top:0;">Corrigé :</h3>
+            <p class="bold">Valeurs à trouver pour le tableau :</p>
+            <p class="result-item">\(A \cap D\) (n1) : <span id="ex3_corr_n1" class="result-value"></span></p>
+            <p class="result-item">\(A \cap \overline{D}\) (n2) : <span id="ex3_corr_n2" class="result-value"></span></p>
+            <p class="result-item">\(B \cap D\) (n3) : <span id="ex3_corr_n3" class="result-value"></span></p>
+            <p class="result-item">\(B \cap \overline{D}\) (n4) : <span id="ex3_corr_n4" class="result-value"></span></p>
+            
+            <p class="bold" style="margin-top: 15px;">Réponses aux questions :</p>
+            <p class="result-item">a) \(P(D)\) : <span id="ex3_PD" class="result-value"></span></p>
+            <p class="result-item">b) \(P_D(A)\) : <span id="ex3_PD_A" class="result-value"></span></p>
+            <p class="result-item">c) \(P_{\overline{D}}(B)\) : <span id="ex3_PB_Dbar" class="result-value"></span></p>
+        </div>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)">← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-5">
+        <h2 class="slide-title">Exercice 5 : Tableau de Probabilités et Arbre de Choix</h2>
+        
+        <div class="top-controls">
+            <button class="random-button" onclick="generateRandomDataEx4()">🔄 Nouvelles Données Aléatoires</button>
+            <button class="toggle-button" onclick="toggleCorrigé('corrigé-ex4')">Afficher/Masquer le Corrigé</button>
+        </div>
+        
+        <p class="exercise-text">
+            Dans un lycée, \(A\) est l'événement « l'élève est en filière générale », \(\bar{A}\) est « l'élève est en filière technologique ». \(R\) est l'événement « l'élève est reçu au bac ».
+            Les pourcentages sont :
+            <ul class="question-list">
+                <li> <span id="ex4_prob_PA" class="bold">70</span>% des élèves sont en filière générale.</li>
+                <li> Le taux de réussite au bac pour les élèves de générale est de <span id="ex4_prob_P_A_R" class="bold">95</span>%.</li>
+                <li> Le taux de réussite au bac pour les élèves de technologique est de <span id="ex4_prob_P_Abar_R">85</span>% .</li>
+            </ul>
+            <strong>Question 1 : Compléter le tableau des probabilités conjointes \(P(\cdot \cap \cdot)\) (valeurs au centième) :</strong>
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>\(R\) (Réussi)</th>
+                    <th>\(\overline{R}\) (Échec)</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>\(A\) (Générale)</td>
+                    <td><input type="number" id="ex4_n1_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                    <td><input type="number" id="ex4_n2_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                    <td id="ex4_TA" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>\(\overline{A}\) (Technologique)</td>
+                    <td><input type="number" id="ex4_n3_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                    <td><input type="number" id="ex4_n4_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                    <td id="ex4_T_Abar" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>Total</td>
+                    <td id="ex4_TR" class="table-output"></td>
+                    <td id="ex4_TRbar" class="table-output"></td>
+                    <td id="ex4_T" class="table-output">1.00</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p class="bold" style="margin-top: 20px;">Question 2 : Représentation par un arbre pondéré.</p>
+        <p class="exercise-text">
+            Donner les valeurs des probabilités pour chaque branche de l'arbre (en commençant par le choix de la filière \(A\) ou \(\overline{A}\)).
+        </p>
+        <div class="result-section" id="corrigé-ex4">
+            <h3 style="color: #007bff; margin-top:0;">Corrigé :</h3>
+            <p class="bold">Valeurs à trouver pour le tableau :</p>
+            <p class="result-item">\(P(A \cap R)\) : <span id="ex4_corr_n1" class="result-value"></span></p>
+            <p class="result-item">\(P(A \cap \overline{R})\) : <span id="ex4_corr_n2" class="result-value"></span></p>
+            <p class="result-item">\(P(\overline{A} \cap R)\) : <span id="ex4_corr_n3" class="result-value"></span></p>
+            <p class="result-item">\(P(\overline{A} \cap \overline{R})\) : <span id="ex4_corr_n4" class="result-value"></span></p>
+
+            <p class="bold" style="margin-top: 15px;">Arbre de Probabilité (Pondérations) :</p>
+            <p class="exercise-text">
+                Les probabilités sont données par les données initiales ou leurs complémentaires.
+                <ul class="question-list">
+                    <li>Branche \(A\) : \(P(A) = <span id="ex4_corr_PA_tree" class="result-value"></span>\)</li>
+                    <li>Branche \(\overline{A}\) : \(P(\overline{A}) = <span id="ex4_corr_PAbar_tree" class="result-value"></span>\)</li>
+                    <li>Branche \(A \to R\) : \(P_A(R) = <span id="ex4_corr_P_A_R_tree" class="result-value"></span>\)</li>
+                    <li>Branche \(A \to \overline{R}\) : \(P_A(\overline{R}) = <span id="ex4_corr_P_A_Rbar_tree" class="result-value"></span>\)</li>
+                    <li>Branche \(\overline{A} \to R\) : \(P_{\overline{A}}(R) = <span id="ex4_corr_P_Abar_R_tree" class="result-value"></span>\)</li>
+                    <li>Branche \(\overline{A} \to \overline{R}\) : \(P_{\overline{A}}(\overline{R}) = <span id="ex4_corr_P_Abar_Rbar_tree" class="result-value"></span>\)</li>
+                </ul>
+            </p>
+        </div>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)">← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-6">
+        <h2 class="slide-title">Exercice 6 : Arbre pondéré vers Tableau de Probabilités</h2>
+        
+        <div class="top-controls">
+            <button class="random-button" onclick="generateRandomDataEx5()">🔄 Nouvelles Données Aléatoires</button>
+            <button class="toggle-button" onclick="toggleCorrigé('corrigé-ex5')">Afficher/Masquer le Corrigé</button>
+        </div>
+        
+        <p class="exercise-text">
+            Une entreprise utilise deux types de serveurs, \(A\) et \(B\) (qui est \(\overline{A}\)). L'événement \(D\) est « le serveur tombe en panne durant l'année ».
+            Les probabilités de choix et de panne sont données ci-dessous.
+            
+            <ul class="question-list">
+                <li> \(P(A) =\) <span id="ex5_prob_PA" class="bold">0,80</span>.</li>
+                <li> \(P_A(D) =\) <span id="ex5_prob_P_A_D" class="bold">0,01</span> (probabilité qu'un serveur \(A\) tombe en panne).</li>
+                <li> \(P_B(D) =\) <span id="ex5_prob_P_B_D" class="bold">0,04</span> (probabilité qu'un serveur \(B\) tombe en panne).</li>
+            </ul>
+
+            <strong>Question 1 : Compléter l'arbre pondéré ci-dessous avec les probabilités (nombres décimaux) et les événements (littéral) :</strong>
+        </p>
+        
+        <div class="probability-tree" id="tree-container">
+            <div class="node-point start-node"></div>
+            <div class="node-point level1-node-A"></div>
+            <div class="node-point level1-node-B"></div>
+            <div class="node-point level2-node-D1"></div>
+            <div class="node-point level2-node-Dbar1"></div>
+            <div class="node-point level2-node-D2"></div>
+            <div class="node-point level2-node-Dbar2"></div>
+            
+            <div class="node-text label-start">Départ</div>
+            <div class="node-text label-A" style="transform: translate(-100%, -50%);">A</div>
+            <div class="node-text label-B" style="transform: translate(-100%, 50%);">B</div>
+            <div class="node-text" style="left: 55%; top: 10%; transform: translate(50%, -150%);">D</div>
+            <div class="node-text" style="left: 55%; top: 40%; transform: translate(50%, 50%);">$\overline{D}$</div>
+            <div class="node-text" style="left: 55%; top: 60%; transform: translate(50%, -150%);">D</div>
+            <div class="node-text" style="left: 55%; top: 90%; transform: translate(50%, 50%);">$\overline{D}$</div>
+
+            <div class="branch" id="branch-A"></div>
+            <input type="text" class="branch-input" id="input-label-A-prob" title="Probabilité de A">
+            <div class="branch" id="branch-B"></div>
+            <input type="text" class="branch-input" id="input-label-B-prob" title="Probabilité de B">
+
+            <div class="branch" id="branch-A-D"></div>
+            <input type="text" class="branch-input" id="input-label-A-D-prob" title="Probabilité de D sachant A">
+            <div class="branch" id="branch-A-Dbar"></div>
+            <input type="text" class="branch-input" id="input-label-A-Dbar-prob" title="Probabilité de D barre sachant A">
+
+            <div class="branch" id="branch-B-D"></div>
+            <input type="text" class="branch-input" id="input-label-B-D-prob" title="Probabilité de D sachant B">
+            <div class="branch" id="branch-B-Dbar"></div>
+            <input type="text" class="branch-input" id="input-label-B-Dbar-prob" title="Probabilité de D barre sachant B">
+
+            <input type="text" class="end-input end-label-R1" id="input-path-A-D" title="Probabilité conjointe A inter D">
+            <input type="text" class="end-input end-label-R2" id="input-path-A-Dbar" title="Probabilité conjointe A inter D barre">
+            <input type="text" class="end-input end-label-R3" id="input-path-B-D" title="Probabilité conjointe B inter D">
+            <input type="text" class="end-input end-label-R4" id="input-path-B-Dbar" title="Probabilité conjointe B inter D barre">
+        </div>
+
+        <p class="bold" style="margin-top: 20px;">Question 2 : Compléter le tableau des probabilités conjointes (valeurs au millième) :</p>
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>\(D\) (Panne)</th>
+                    <th>\(\overline{D}\) (Pas de Panne)</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>\(A\) (Serveur A)</td>
+                    <td><input type="number" id="ex5_n1_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                    <td><input type="number" id="ex5_n2_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                    <td id="ex5_TA" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>\(B\) (Serveur B)</td>
+                    <td><input type="number" id="ex5_n3_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                    <td><input type="number" id="ex5_n4_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                    <td id="ex5_TB" class="table-output"></td>
+                </tr>
+                <tr>
+                    <td>Total</td>
+                    <td id="ex5_TD" class="table-output"></td>
+                    <td id="ex5_TDbar" class="table-output"></td>
+                    <td id="ex5_T" class="table-output">1.0000</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p class="bold" style="margin-top: 20px;">Question 3 : Utiliser le tableau pour déterminer :</p>
+        <ol class="question-list" style="list-style-type: lower-alpha;">
+            <li>La probabilité qu'un serveur choisi au hasard tombe en panne : \(P(D)\).</li>
+            <li>La probabilité qu'un serveur qui est tombé en panne soit un serveur \(A\) : \(P_D(A)\).</li>
+        </ol>
+
+        <div class="result-section" id="corrigé-ex5">
+            <h3 style="color: #007bff; margin-top:0;">Corrigé :</h3>
+            <p class="bold">Probabilités conjointes (chemins de l'arbre et cases du tableau) :</p>
+            <p class="result-item">\(P(A \cap D)\) : <span id="ex5_corr_n1" class="result-value"></span></p>
+            <p class="result-item">\(P(A \cap \overline{D})\) : <span id="ex5_corr_n2" class="result-value"></span></p>
+            <p class="result-item">\(P(B \cap D)\) : <span id="ex5_corr_n3" class="result-value"></span></p>
+            <p class="result-item">\(P(B \cap \overline{D})\) : <span id="ex5_corr_n4" class="result-value"></span></p>
+            
+            <p class="bold" style="margin-top: 15px;">Réponses aux questions :</p>
+            <p class="result-item">a) \(P(D)\) : <span id="ex5_PD" class="result-value"></span></p>
+            <p class="result-item">b) \(P_D(A)\) : <span id="ex5_PD_A" class="result-value"></span></p>
+        </div>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)">← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-7">
+        <h2 class="slide-title">Exercice 7 : Cardinal et Probabilités conditionnelles (Application ALÉATOIRE)</h2>
+        
+        <div class="top-controls">
+            <button class="random-button" onclick="generateRandomDataEx6()">🔄 Nouvelles Données Aléatoires</button>
+            <button class="toggle-button" onclick="toggleCorrigé('corrigé-ex6')">Afficher/Masquer le Corrigé</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div style="width: 55%;">
+                <p class="exercise-text">
+                    Le tableau donne la répartition des élèves d'une classe. Les valeurs sont aléatoires. Modifiez-les ou générez-en de nouvelles.
+                </p>
+                <ul class="question-list">
+                    <li> A : « Fille »</li>
+                    <li> B : « Demi-pensionnaire »</li>
+                </ul>
+                <p class="bold">
+                    Probabilité cherchée : \(P_A(B)\)
+                </p>
+                <div class="result-section" id="corrigé-ex6">
+                    <h3 style="color: #007bff; margin-top:0;">Corrigé pour \(P_A(B)\) :</h3>
+                    $$\frac{\text{Card}(A \cap B)}{\text{Card}(A)} = \frac{\text{Filles Demi-pensionnaires}}{\text{Total Filles}} = \frac{\text{\small \(\text{n}_{\text{F, DP}}\)}}{\text{\small \(\text{T}_{\text{F}}\)}}$$
+                    <p class="result-item">Résultat : <span id="PA_B_Ex6" class="result-value"></span></p>
+                </div>
+            </div>
+            <div style="width: 40%;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Externe</th>
+                            <th>Demi-pensionnaire</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Fille</td>
+                            <td><input type="number" id="nFExt" class="table-input" value="6" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                            <td><input type="number" id="nFDP" class="table-input" value="7" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                            <td id="T_Fille" class="table-output">13</td>
+                        </tr>
+                        <tr>
+                            <td>Garçon</td>
+                            <td><input type="number" id="nGExt" class="table-input" value="15" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                            <td><input type="number" id="nGDP" class="table-input" value="7" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                            <td id="T_Garcon" class="table-output">22</td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td id="T_Ext" class="table-output">21</td>
+                            <td id="T_DP" class="table-output">14</td>
+                            <td id="T_Ex6" class="table-output">35</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="navigation-controls">
+            <button class="nav-button" onclick="changeSlide(-1)">← Précédent</button>
+            <button class="nav-button" onclick="changeSlide(1)" disabled>Fin des exercices</button>
+        </div>
+    </div>
+
+    <script>
+        // --- GESTION DES DIAPOSITIVES ---
+        const slides = document.querySelectorAll('.slide');
+        let currentSlideIndex = 0;
+        
+        // Variables globales pour les corrigés des exercices basés sur les données aléatoires
+        let ex3_correct_n1, ex3_correct_n2, ex3_correct_n3, ex3_correct_n4; 
+        let ex4_correct_PA, ex4_correct_P_A_R, ex4_correct_PA_Rbar, ex4_correct_P_Abar_R;
+        let ex5_correct_PA, ex5_correct_P_A_D, ex5_correct_P_B_D; // Valeurs d'entrée pour le corrigé Ex6
+        let ex5_corr_n1, ex5_corr_n2, ex5_corr_n3, ex5_corr_n4; // Valeurs des probas conjointes pour le corrigé Ex6
+
+        // --- FONCTIONS DE L'ARBRE (EXERCICE 6) ---
+
+        // Fonction pour dessiner une branche dans l'arbre (CSS Transform) et positionner l'INPUT
+        function drawBranch(id, x1, y1, x2, y2, labelId, labelPlaceholder) { 
+            const branch = document.getElementById(id);
+            const labelEl = document.getElementById(labelId);
+            
+            // Calcul de la distance et de l'angle
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+            // Application des styles de la branche
+            branch.style.width = `${length}px`;
+            branch.style.left = `${x1}px`;
+            branch.style.top = `${y1}px`;
+            branch.style.transform = `rotate(${angle}deg)`;
+            
+            // Positionnement du label (milieu de la branche)
+            const midX = x1 + dx / 2;
+            const midY = y1 + dy / 2;
+            
+            // Angle de la branche pour un décalage perpendiculaire du label
+            const perpendicularAngle = angle + 90;
+            const offset = 15; // Décalage en pixels
+            const offsetX = offset * Math.cos(perpendicularAngle * Math.PI / 180);
+            const offsetY = offset * Math.sin(perpendicularAngle * Math.PI / 180);
+            
+            // Ajustement si la branche monte ou descend pour que le label soit bien positionné
+            const finalOffsetX = angle > 0 && angle < 180 ? offsetX : -offsetX;
+            const finalOffsetY = angle > 0 && angle < 180 ? offsetY : -offsetY;
+
+            // Application du positionnement au champ input
+            labelEl.style.left = `${midX + finalOffsetX}px`;
+            labelEl.style.top = `${midY + finalOffsetY}px`;
+            
+            // Mise à jour du placeholder (vide selon la demande)
+            labelEl.placeholder = labelPlaceholder;
+        }
+
+
+        // Fonction pour mettre à jour l'arbre de l'Ex6
+        function updateProbabilityTreeEx5() { 
+            const container = document.getElementById('tree-container');
+            
+            // Coordonnées des noeuds en pourcentage du conteneur (pour la réactivité)
+            const nodes = {
+                start: { x: 5, y: 50 }, 
+                A: { x: 30, y: 25 }, 
+                B: { x: 30, y: 75 }, 
+                AD: { x: 55, y: 10 }, 
+                ADbar: { x: 55, y: 40 }, 
+                BD: { x: 55, y: 60 }, 
+                BDbar: { x: 55, y: 90 } 
+            };
+
+            // Convertir les pourcentages en pixels
+            const toPx = (percent, dimension) => (percent / 100) * (dimension === 'x' ? container.clientWidth : container.clientHeight);
+
+            const px = {};
+            for (const key in nodes) {
+                px[key] = {
+                    x: toPx(nodes[key].x, 'x'),
+                    y: toPx(nodes[key].y, 'y')
+                };
+            }
+
+            // Niveaux 1 (A / B) - Placeholder vide
+            drawBranch('branch-A', px.start.x, px.start.y, px.A.x, px.A.y, 'input-label-A-prob', '');
+            drawBranch('branch-B', px.start.x, px.start.y, px.B.x, px.B.y, 'input-label-B-prob', '');
+            
+            // Niveaux 2 (A -> D et A -> Dbar) - Placeholder vide
+            drawBranch('branch-A-D', px.A.x, px.A.y, px.AD.x, px.AD.y, 'input-label-A-D-prob', '');
+            drawBranch('branch-A-Dbar', px.A.x, px.A.y, px.ADbar.x, px.ADbar.y, 'input-label-A-Dbar-prob', '');
+            
+            // Niveaux 2 (B -> D et B -> Dbar) - Placeholder vide
+            drawBranch('branch-B-D', px.B.x, px.B.y, px.BD.x, px.BD.y, 'input-label-B-D-prob', '');
+            drawBranch('branch-B-Dbar', px.B.x, px.B.y, px.BDbar.x, px.BDbar.y, 'input-label-B-Dbar-prob', '');
+
+            // Étiquettes de fin de chemin (Probabilités conjointes) - Placeholder vide
+            document.getElementById('input-path-A-D').placeholder = '';
+            document.getElementById('input-path-A-Dbar').placeholder = '';
+            document.getElementById('input-path-B-D').placeholder = '';
+            document.getElementById('input-path-B-Dbar').placeholder = '';
+
+            // S'assurer que MathJax est rendu pour les labels fixes
+            if (typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "tree-container"]);
+            }
+        }
+        
+        // --- FIN DES FONCTIONS DE L'ARBRE (EXERCICE 6) ---
+        
+        function showSlide(index) {
+            slides[currentSlideIndex].classList.remove('active');
+            currentSlideIndex = index;
+            slides[currentSlideIndex].classList.add('active');
+
+            // Mise à jour des états des boutons
+            const currentSlide = slides[currentSlideIndex];
+            const prevButton = currentSlide.querySelector('.nav-button:nth-child(1)');
+            const nextButton = currentSlide.querySelector('.nav-button:nth-child(2)');
+
+            if (prevButton) {
+                prevButton.disabled = currentSlideIndex === 0;
+            }
+            if (nextButton) {
+                if (currentSlideIndex === slides.length - 1) {
+                    nextButton.disabled = true;
+                    nextButton.textContent = "Fin des exercices";
+                } else {
+                    nextButton.disabled = false;
+                    nextButton.textContent = "Suivant →";
+                }
+            }
+            
+            // S'assurer que les calculs sont lancés lors de l'activation des slides dynamiques
+            if (currentSlideIndex === 0) { 
+                calculateProbabilitiesEx1(); 
+            } else if (currentSlideIndex === 2) { 
+                calculateProbabilitiesEx1(); 
+                updateReadOnlyTableEx2(); 
+                updateConditionalResults();
+            } else if (currentSlideIndex === 3) { 
+                calculateProbabilitiesEx3();
+            } else if (currentSlideIndex === 4) { 
+                calculateProbabilitiesEx4();
+            } else if (currentSlideIndex === 5) { 
+                // Mise à jour de l'arbre (pour le positionnement des inputs)
+                updateProbabilityTreeEx5();
+                calculateProbabilitiesEx5();
+            } else if (currentSlideIndex === 6) { 
+                calculateProbabilitiesEx6();
+            }
+            
+            // Assurer le rendu MathJax
+            if (typeof MathJax !== 'undefined') {
+                 MathJax.Hub.Queue(["Typeset",MathJax.Hub, currentSlide]);
+            }
+        }
+
+        function changeSlide(direction) {
+            let newIndex = currentSlideIndex + direction;
+            if (newIndex >= 0 && newIndex < slides.length) {
+                showSlide(newIndex);
+            }
+        }
+        
+        // Fonction pour afficher/masquer le corrigé
+        function toggleCorrigé(id) {
+            const corrigé = document.getElementById(id);
+            corrigé.classList.toggle('visible');
+            // S'assurer que MathJax est rendu si le corrigé est affiché
+            if (corrigé.classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, corrigé]);
+            }
+        }
+
+        // --- FONCTIONS UTILITAIRES GÉNÉRALES ---
+
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Formatage pour les effectifs (fractions et décimales)
+        const formatProb = (value, denominator) => {
+            if (denominator === 0) return "Indéfini (Dénominateur nul)";
+            const prob = value / denominator;
+            // Utiliser la virgule comme séparateur décimal
+            return `${value}/${denominator} \\approx ${prob.toFixed(4).replace('.', ',')}`;
+        };
+        
+        // Formatage pour les probabilités (décimales)
+        const formatProbDecimal = (value, precision = 4) => {
+            // Utiliser la virgule comme séparateur décimal
+            return value.toFixed(precision).replace('.', ',');
+        };
+
+        // --- CALCULS ET GÉNÉRATION (EXERCICES 1 & 3 - Diapo 1 et 3) ---
+
+        function generateRandomDataEx1() {
+            const MAX_VAL = 500;
+            
+            document.getElementById('n1').value = getRandomInt(1, 20); 
+            document.getElementById('n2').value = getRandomInt(MAX_VAL / 2, MAX_VAL); 
+            document.getElementById('n3').value = getRandomInt(MAX_VAL / 4, MAX_VAL); 
+            document.getElementById('n4').value = getRandomInt(1, 20); 
+
+            calculateProbabilitiesEx1();
+        }
+
+        function calculateProbabilitiesEx1() {
+            const n1 = parseInt(document.getElementById('n1').value) || 0;
+            const n2 = parseInt(document.getElementById('n2').value) || 0;
+            const n3 = parseInt(document.getElementById('n3').value) || 0;
+            const n4 = parseInt(document.getElementById('n4').value) || 0;
+
+            const TN = n1 + n2;
+            const TNbar = n3 + n4;
+            const TM = n1 + n3;
+            const TMbar = n2 + n4;
+            const T = TN + TNbar;
+
+            document.getElementById('TN').textContent = TN;
+            document.getElementById('TNbar').textContent = TNbar;
+            document.getElementById('TM').textContent = TM;
+            document.getElementById('TMbar').textContent = TMbar;
+            document.getElementById('T').textContent = T;
+
+            if (T === 0) {
+                document.querySelectorAll('#corrigé-ex1 .result-value').forEach(el => el.textContent = "Indéfini");
+                document.querySelectorAll('#corrigé-ex2 .result-value').forEach(el => el.textContent = "Indéfini");
+                return;
+            }
+
+            document.getElementById('PM').textContent = formatProb(TM, T);
+            document.getElementById('PMbar').textContent = formatProb(TMbar, T);
+            document.getElementById('PN').textContent = formatProb(TN, T);
+            document.getElementById('PNbar').textContent = formatProb(TNbar, T);
+            document.getElementById('PMintN').textContent = formatProb(n1, T); 
+            document.getElementById('PMbarintN').textContent = formatProb(n2, T);
+            document.getElementById('PMbarintNbar').textContent = formatProb(n4, T);
+            const PMunionN_num = n1 + n2 + n3;
+            document.getElementById('PMunionN').textContent = formatProb(PMunionN_num, T);
+
+            updateConditionalResults();
+
+            if (document.getElementById('corrigé-ex1').classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "corrigé-ex1"]);
+            }
+        }
+        
+        function updateReadOnlyTableEx2() {
+            const n1 = document.getElementById('n1').value;
+            const n2 = document.getElementById('n2').value;
+            const n3 = document.getElementById('n3').value;
+            const n4 = document.getElementById('n4').value;
+            const TN = document.getElementById('TN').textContent;
+            const TNbar = document.getElementById('TNbar').textContent;
+            const TM = document.getElementById('TM').textContent;
+            const TMbar = document.getElementById('TMbar').textContent;
+            const T = document.getElementById('T').textContent;
+
+            document.getElementById('n1_ro').textContent = n1;
+            document.getElementById('n2_ro').textContent = n2;
+            document.getElementById('n3_ro').textContent = n3;
+            document.getElementById('n4_ro').textContent = n4;
+            
+            document.getElementById('TN_ro').textContent = TN;
+            document.getElementById('TNbar_ro').textContent = TNbar;
+            document.getElementById('TM_ro').textContent = TM;
+            document.getElementById('TMbar_ro').textContent = TMbar;
+            document.getElementById('T_ro').textContent = T;
+        }
+
+        function updateConditionalResults() {
+            const n1 = parseInt(document.getElementById('n1').value) || 0;
+            const TM = parseInt(document.getElementById('TM').textContent) || 0;
+            const TN = parseInt(document.getElementById('TN').textContent) || 0;
+
+            let PMcondN = "Indéfini";
+            if (TM !== 0) PMcondN = formatProb(n1, TM); 
+            
+            let PNcondM = "Indéfini";
+            if (TN !== 0) PNcondM = formatProb(n1, TN); 
+
+            document.getElementById('PMcondN').textContent = PMcondN;
+            document.getElementById('PNcondM').textContent = PNcondM;
+
+            if (document.getElementById('corrigé-ex2') && document.getElementById('corrigé-ex2').classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "corrigé-ex2"]);
+            }
+        }
+
+
+        // --- CALCULS ET GÉNÉRATION (EXERCICE 4 - Diapo 4 - Effectifs) ---
+
+        function generateRandomDataEx3() {
+            const T = getRandomInt(800, 1200); 
+            const P_A = getRandomInt(60, 80) / 100; 
+            const P_A_D = getRandomInt(2, 8) / 100;
+            const P_B_D = getRandomInt(5, 15) / 100;
+
+            const T_A = Math.round(T * P_A);
+            const T_B = T - T_A;
+
+            ex3_correct_n1 = Math.round(T_A * P_A_D); 
+            ex3_correct_n2 = T_A - ex3_correct_n1; 
+            ex3_correct_n3 = Math.round(T_B * P_B_D); 
+            ex3_correct_n4 = T_B - ex3_correct_n3; 
+            
+            document.getElementById('ex3_prob_T').textContent = T;
+            document.getElementById('ex3_prob_PA').textContent = (P_A * 100);
+            document.getElementById('ex3_prob_P_A_D').textContent = (P_A_D * 100);
+            document.getElementById('ex3_prob_P_B_D').textContent = (P_B_D * 100);
+
+            document.getElementById('ex3_n1').value = "";
+            document.getElementById('ex3_n2').value = "";
+            document.getElementById('ex3_n3').value = "";
+            document.getElementById('ex3_n4').value = "";
+            
+            document.getElementById('ex3_corr_n1').textContent = ex3_correct_n1;
+            document.getElementById('ex3_corr_n2').textContent = ex3_correct_n2;
+            document.getElementById('ex3_corr_n3').textContent = ex3_correct_n3;
+            document.getElementById('ex3_corr_n4').textContent = ex3_correct_n4;
+
+            calculateProbabilitiesEx3();
+        }
+
+        function calculateProbabilitiesEx3() {
+            const n1 = parseInt(document.getElementById('ex3_n1').value) || 0;
+            const n2 = parseInt(document.getElementById('ex3_n2').value) || 0;
+            const n3 = parseInt(document.getElementById('ex3_n3').value) || 0;
+            const n4 = parseInt(document.getElementById('ex3_n4').value) || 0;
+            
+            const T_A_user = n1 + n2;
+            const T_B_user = n3 + n4;
+            const T_D_user = n1 + n3;
+            const T_Dbar_user = n2 + n4;
+            const T_user = T_A_user + T_B_user;
+
+            document.getElementById('ex3_TA').textContent = T_A_user;
+            document.getElementById('ex3_TB').textContent = T_B_user;
+            document.getElementById('ex3_TD').textContent = T_D_user;
+            document.getElementById('ex3_TDbar').textContent = T_Dbar_user;
+            document.getElementById('ex3_T').textContent = T_user;
+
+            if (ex3_correct_n1 === undefined) {
+                document.querySelectorAll('#corrigé-ex3 .result-value').forEach(el => el.textContent = "Calcul en attente...");
+                return;
+            }
+
+            const T_correct = ex3_correct_n1 + ex3_correct_n2 + ex3_correct_n3 + ex3_correct_n4;
+            const T_D_correct = ex3_correct_n1 + ex3_correct_n3;
+            const T_Dbar_correct = ex3_correct_n2 + ex3_correct_n4;
+
+            if (T_correct === 0 || T_D_correct === 0 || T_Dbar_correct === 0) {
+                 document.getElementById('ex3_PD').textContent = formatProb(T_D_correct, T_correct);
+                 document.getElementById('ex3_PD_A').textContent = "Indéfini";
+                 document.getElementById('ex3_PB_Dbar').textContent = "Indéfini";
+            } else {
+                document.getElementById('ex3_PD').textContent = formatProb(T_D_correct, T_correct);
+                document.getElementById('ex3_PD_A').textContent = formatProb(ex3_correct_n1, T_D_correct);
+                document.getElementById('ex3_PB_Dbar').textContent = formatProb(ex3_correct_n4, T_Dbar_correct);
+            }
+            
+            
+            if (document.getElementById('corrigé-ex3').classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "corrigé-ex3"]);
+            }
+        }
+
+        // --- CALCULS ET GÉNÉRATION (EXERCICE 5 - Diapo 5 - Tableau -> Arbre Proba) ---
+        
+        function generateRandomDataEx4() {
+            ex4_correct_PA = getRandomInt(60, 80) / 100; 
+            const ex4_correct_P_Abar = 1 - ex4_correct_PA;
+            ex4_correct_P_A_R = getRandomInt(90, 98) / 100;
+            ex4_correct_P_Abar_R = getRandomInt(70, 90) / 100; 
+            
+            ex4_correct_PA_Rbar = 1 - ex4_correct_P_A_R;
+            const ex4_correct_P_Abar_Rbar = 1 - ex4_correct_P_Abar_R;
+
+            const corr_n1 = ex4_correct_PA * ex4_correct_P_A_R; 
+            const corr_n2 = ex4_correct_PA * ex4_correct_PA_Rbar; 
+            const corr_n3 = ex4_correct_P_Abar * ex4_correct_P_Abar_R; 
+            const corr_n4 = ex4_correct_P_Abar * ex4_correct_P_Abar_Rbar; 
+            
+            document.getElementById('ex4_prob_PA').textContent = (ex4_correct_PA * 100);
+            document.getElementById('ex4_prob_P_A_R').textContent = (ex4_correct_P_A_R * 100);
+            document.getElementById('ex4_prob_P_Abar_R').textContent = (ex4_correct_P_Abar_R * 100);
+
+            document.getElementById('ex4_n1_input').value = "";
+            document.getElementById('ex4_n2_input').value = "";
+            document.getElementById('ex4_n3_input').value = "";
+            document.getElementById('ex4_n4_input').value = "";
+            
+            document.getElementById('ex4_corr_n1').textContent = formatProbDecimal(corr_n1, 4);
+            document.getElementById('ex4_corr_n2').textContent = formatProbDecimal(corr_n2, 4);
+            document.getElementById('ex4_corr_n3').textContent = formatProbDecimal(corr_n3, 4);
+            document.getElementById('ex4_corr_n4').textContent = formatProbDecimal(corr_n4, 4);
+            
+            document.getElementById('ex4_corr_PA_tree').textContent = formatProbDecimal(ex4_correct_PA, 2);
+            document.getElementById('ex4_corr_PAbar_tree').textContent = formatProbDecimal(ex4_correct_P_Abar, 2);
+            document.getElementById('ex4_corr_P_A_R_tree').textContent = formatProbDecimal(ex4_correct_P_A_R, 2);
+            document.getElementById('ex4_corr_P_A_Rbar_tree').textContent = formatProbDecimal(ex4_correct_PA_Rbar, 2);
+            document.getElementById('ex4_corr_P_Abar_R_tree').textContent = formatProbDecimal(ex4_correct_P_Abar_R, 2);
+            document.getElementById('ex4_corr_P_Abar_Rbar_tree').textContent = formatProbDecimal(ex4_correct_P_Abar_Rbar, 2);
+
+            calculateProbabilitiesEx4();
+        }
+
+        function calculateProbabilitiesEx4() {
+            const n1 = parseFloat(document.getElementById('ex4_n1_input').value) || 0;
+            const n2 = parseFloat(document.getElementById('ex4_n2_input').value) || 0;
+            const n3 = parseFloat(document.getElementById('ex4_n3_input').value) || 0;
+            const n4 = parseFloat(document.getElementById('ex4_n4_input').value) || 0;
+            
+            const T_A_user = n1 + n2;
+            const T_Abar_user = n3 + n4;
+            const T_R_user = n1 + n3;
+            const T_Rbar_user = n2 + n4;
+            const T_user = T_A_user + T_Abar_user;
+
+            document.getElementById('ex4_TA').textContent = T_A_user.toFixed(2);
+            document.getElementById('ex4_T_Abar').textContent = T_Abar_user.toFixed(2);
+            document.getElementById('ex4_TR').textContent = T_R_user.toFixed(2);
+            document.getElementById('ex4_TRbar').textContent = T_Rbar_user.toFixed(2);
+            document.getElementById('ex4_T').textContent = T_user.toFixed(2); 
+
+            if (document.getElementById('corrigé-ex4').classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "corrigé-ex4"]);
+            }
+        }
+
+        // --- CALCULS ET GÉNÉRATION (EXERCICE 6 - Diapo 6 - Arbre -> Tableau Proba) ---
+
+        function generateRandomDataEx5() {
+            // 1. Générer les valeurs aléatoires pour le problème
+            ex5_correct_PA = getRandomInt(50, 80) / 100; // P(A)
+            const ex5_correct_PB = 1 - ex5_correct_PA; // P(B)
+            ex5_correct_P_A_D = getRandomInt(1, 2) / 100; // P_A(D)
+            ex5_correct_P_B_D = getRandomInt(3, 5) / 100; // P_B(D) 
+            
+            const ex5_correct_P_A_Dbar = 1 - ex5_correct_P_A_D;
+            const ex5_correct_P_B_Dbar = 1 - ex5_correct_P_B_D;
+
+            // 2. Calculer les probabilités conjointes correctes (pour le corrigé)
+            ex5_corr_n1 = ex5_correct_PA * ex5_correct_P_A_D; // P(A inter D)
+            ex5_corr_n2 = ex5_correct_PA * ex5_correct_P_A_Dbar; // P(A inter Dbar)
+            ex5_corr_n3 = ex5_correct_PB * ex5_correct_P_B_D; // P(B inter D)
+            ex5_corr_n4 = ex5_correct_PB * ex5_correct_P_B_Dbar; // P(B inter Dbar)
+            
+            // 3. Calculer les totaux marginaux pour le corrigé
+            const T_D_correct = ex5_corr_n1 + ex5_corr_n3;
+            
+            // 4. Afficher le texte du problème
+            document.getElementById('ex5_prob_PA').textContent = formatProbDecimal(ex5_correct_PA, 2);
+            document.getElementById('ex5_prob_P_A_D').textContent = formatProbDecimal(ex5_correct_P_A_D, 2);
+            document.getElementById('ex5_prob_P_B_D').textContent = formatProbDecimal(ex5_correct_P_B_D, 2);
+
+            // 5. Vider les inputs utilisateur pour l'arbre et le tableau
+            document.getElementById('ex5_n1_input').value = "";
+            document.getElementById('ex5_n2_input').value = "";
+            document.getElementById('ex5_n3_input').value = "";
+            document.getElementById('ex5_n4_input').value = "";
+            
+            document.getElementById('input-label-A-prob').value = "";
+            document.getElementById('input-label-B-prob').value = "";
+            document.getElementById('input-label-A-D-prob').value = "";
+            document.getElementById('input-label-A-Dbar-prob').value = "";
+            document.getElementById('input-label-B-D-prob').value = "";
+            document.getElementById('input-label-B-Dbar-prob').value = "";
+            document.getElementById('input-path-A-D').value = "";
+            document.getElementById('input-path-A-Dbar').value = "";
+            document.getElementById('input-path-B-D').value = "";
+            document.getElementById('input-path-B-Dbar').value = "";
+
+            // 6. Mettre à jour l'arbre (uniquement le positionnement et suppression des placeholders)
+            updateProbabilityTreeEx5(); 
+
+            // 7. Mettre à jour le corrigé des valeurs conjointes (au millième)
+            document.getElementById('ex5_corr_n1').textContent = formatProbDecimal(ex5_corr_n1, 4);
+            document.getElementById('ex5_corr_n2').textContent = formatProbDecimal(ex5_corr_n2, 4);
+            document.getElementById('ex5_corr_n3').textContent = formatProbDecimal(ex5_corr_n3, 4);
+            document.getElementById('ex5_corr_n4').textContent = formatProbDecimal(ex5_corr_n4, 4);
+            
+            // 8. Mettre à jour les réponses finales (Q3)
+            document.getElementById('ex5_PD').textContent = formatProbDecimal(T_D_correct, 4);
+            // P_D(A) = P(A inter D) / P(D)
+            const P_D_A_correct = T_D_correct === 0 ? 0 : ex5_corr_n1 / T_D_correct;
+            document.getElementById('ex5_PD_A').textContent = formatProbDecimal(P_D_A_correct, 4);
+
+            calculateProbabilitiesEx5();
+        }
+
+        function calculateProbabilitiesEx5() {
+            // Lecture des inputs utilisateur (ou 0 si vide/invalide, arrondi à 4 décimales)
+            const n1 = parseFloat(document.getElementById('ex5_n1_input').value) || 0;
+            const n2 = parseFloat(document.getElementById('ex5_n2_input').value) || 0;
+            const n3 = parseFloat(document.getElementById('ex5_n3_input').value) || 0;
+            const n4 = parseFloat(document.getElementById('ex5_n4_input').value) || 0;
+            
+            // Calcul des totaux basés sur l'input utilisateur
+            const T_A_user = n1 + n2;
+            const T_B_user = n3 + n4;
+            const T_D_user = n1 + n3;
+            const T_Dbar_user = n2 + n4;
+            const T_user = T_A_user + T_B_user;
+
+            // Affichage des totaux utilisateur (arrondi à 4 décimales pour la cohérence)
+            document.getElementById('ex5_TA').textContent = T_A_user.toFixed(4).replace('.', ',');
+            document.getElementById('ex5_TB').textContent = T_B_user.toFixed(4).replace('.', ',');
+            document.getElementById('ex5_TD').textContent = T_D_user.toFixed(4).replace('.', ',');
+            document.getElementById('ex5_TDbar').textContent = T_Dbar_user.toFixed(4).replace('.', ',');
+            document.getElementById('ex5_T').textContent = T_user.toFixed(4).replace('.', ','); 
+
+            if (document.getElementById('corrigé-ex5').classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "corrigé-ex5"]);
+            }
+        }
+        
+        // --- CALCULS ET GÉNÉRATION (EXERCICE 7 - Diapo 7 - Cardinalité) ---
+
+        function generateRandomDataEx6() {
+            const min_pop = 5;
+            const max_pop = 30; 
+            
+            document.getElementById('nFExt').value = getRandomInt(min_pop, max_pop);
+            document.getElementById('nFDP').value = getRandomInt(min_pop, max_pop);
+            document.getElementById('nGExt').value = getRandomInt(min_pop, max_pop);
+            document.getElementById('nGDP').value = getRandomInt(min_pop, max_pop);
+
+            calculateProbabilitiesEx6();
+        }
+
+        function calculateProbabilitiesEx6() {
+            const nFExt = parseInt(document.getElementById('nFExt').value) || 0;
+            const nFDP = parseInt(document.getElementById('nFDP').value) || 0;
+            const nGExt = parseInt(document.getElementById('nGExt').value) || 0;
+            const nGDP = parseInt(document.getElementById('nGDP').value) || 0;
+
+            const T_Fille = nFExt + nFDP;
+            const T_Garcon = nGExt + nGDP;
+            const T_Ext = nFExt + nGExt;
+            const T_DP = nFDP + nGDP; 
+            const T_Ex6 = T_Fille + T_Garcon;
+
+            document.getElementById('T_Fille').textContent = T_Fille;
+            document.getElementById('T_Garcon').textContent = T_Garcon;
+            document.getElementById('T_Ext').textContent = T_Ext;
+            document.getElementById('T_DP').textContent = T_DP;
+            document.getElementById('T_Ex6').textContent = T_Ex6;
+
+            const CardA_inter_B = nFDP; 
+            const CardA = T_Fille; 
+
+            let PA_B_result = "Indéfini";
+            if (CardA !== 0) {
+                const prob = CardA_inter_B / CardA;
+                PA_B_result = `${CardA_inter_B}/${CardA} \\approx ${prob.toFixed(4).replace('.', ',')}`;
+            }
+
+            document.getElementById('PA_B_Ex6').textContent = PA_B_result;
+
+            if (document.getElementById('corrigé-ex6').classList.contains('visible') && typeof MathJax !== 'undefined') {
+                MathJax.Hub.Queue(["Typeset",MathJax.Hub, "corrigé-ex6"]);
+            }
+        }
+        
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialisation des données aléatoires pour les slides dynamiques
+            generateRandomDataEx1();
+            generateRandomDataEx3(); 
+            generateRandomDataEx4(); 
+            generateRandomDataEx5(); // Mise à jour de l'arbre et du corrigé
+            generateRandomDataEx6(); 
+            // Affichage de la première slide
+            showSlide(0); 
+        });
+        
+        // Mettre à jour l'arbre en cas de redimensionnement pour maintenir l'esthétique
+        window.addEventListener('resize', () => {
+            if (currentSlideIndex === 5) {
+                // Re-calculer uniquement le positionnement
+                updateProbabilityTreeEx5();
+            }
+        });
+    </script>
+</body>
+</html>
